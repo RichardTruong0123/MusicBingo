@@ -384,6 +384,14 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <!-- Toggle Between Existing Studio Screen and Live Lyric Sync Only -->
+        <button id="ls-btn-toggle-view" onclick="lsToggleLiveOnlyView()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 transition flex items-center gap-1.5" title="Toggle between existing Studio screen and Live Lyric Sync only">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+          </svg>
+          <span id="ls-btn-toggle-view-label">Lyric Sync Only</span>
+        </button>
+
         <!-- Load Demo Button -->
         <button id="ls-btn-load-demo" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition flex items-center gap-1.5" title="Reload Built-in Synthesized Demo Track">
           <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -407,7 +415,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
       <!-- Left Column: Track Info, Visualizer & Library Track Selector (5 cols on lg) -->
-      <section class="lg:col-span-5 flex flex-col gap-5">
+      <section id="ls-left-col" class="lg:col-span-5 flex flex-col gap-5">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between relative overflow-hidden">
           <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600"></div>
 
@@ -532,7 +540,7 @@
       </section>
 
       <!-- Right Column: Karaoke Display & Lyric Syncer Studio (7 cols on lg) -->
-      <section class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm flex flex-col overflow-hidden min-h-[540px] max-h-[75vh]">
+      <section id="ls-right-col" class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm flex flex-col overflow-hidden min-h-[540px] max-h-[75vh]">
         
         <!-- Panel Header with Mode Tabs -->
         <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70 flex flex-wrap items-center justify-between gap-3">
@@ -552,6 +560,12 @@
           </div>
 
           <div class="flex items-center gap-2">
+            <!-- Quick Play/Pause button for Lyric Sync Only mode -->
+            <button id="ls-btn-mini-play" onclick="lsTogglePlayPause()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5" title="Play / Pause (Spacebar)">
+              <span id="ls-mini-play-icon">▶</span>
+              <span id="ls-mini-play-label">Play</span>
+            </button>
+
             <button id="ls-btn-autoscroll" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 transition flex items-center gap-1.5" title="Toggle Auto-Scroll">
               <span id="ls-autoscroll-dot" class="w-2 h-2 rounded-full bg-blue-600"></span>
               <span>Auto-Scroll: ON</span>
@@ -582,7 +596,7 @@
               <button id="ls-btn-bake-offset" disabled onclick="lsBakePreviewOffset()" class="px-2.5 py-1 rounded-lg bg-indigo-600 disabled:opacity-40 hover:bg-indigo-700 text-white text-xs font-semibold transition" title="Permanently apply this preview offset to the LRC timestamps">
                 Bake Offset
               </button>
-              <button id="ls-btn-reset-offset" disabled onclick="lsResetPreviewOffset()" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition" title="Reset preview offset to 0ms">
+              <button id="ls-btn-reset-offset" disabled onclick="lsResetPreviewOffset()" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition" title="Reset preview offset to 0ms">
                 Reset
               </button>
             </div>
@@ -729,21 +743,23 @@
   <div id="printableArea" class="hidden print-only space-y-6"></div>
 
   <!-- ==================== QR CODE MODAL ==================== -->
-  <div id="qrModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print" onclick="closeModal()">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 space-y-4 text-center shadow-xl border border-slate-100 dark:border-slate-800" onclick="event.stopPropagation()">
-      <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-2">
-        <h3 class="font-bold text-slate-800 dark:text-slate-100">Scan to Play</h3>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
-      </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Scan this QR code with a phone camera to open this card on another device:</p>
-      <div id="qrcode" class="flex justify-center p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 min-h-[200px] items-center"></div>
-      <div class="space-y-2 pt-2">
-        <button onclick="closeModal()" class="w-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-sm py-2 rounded-xl transition-all">
-          Close
-        </button>
-      </div>
-    </div>
-  </div>
+	<div id="qrModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print" onclick="closeModal()">
+	  <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 space-y-4 text-center shadow-xl border border-slate-200 dark:border-slate-800" onclick="event.stopPropagation()">
+		<div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-2">
+		  <h3 class="font-bold text-slate-800 dark:text-slate-100">Scan to Play</h3>
+		  <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+		</div>
+		<p class="text-xs text-slate-500 dark:text-slate-400">Scan this QR code with a phone camera to open this card on another device:</p>
+		<div class="flex justify-center py-2">
+		  <div id="qrcode" class="inline-flex items-center justify-center p-4 bg-white rounded-2xl border-2 border-slate-200 shadow-inner min-h-[288px] min-w-[288px]"></div>
+		</div>
+		<div class="space-y-2 pt-2">
+		  <button onclick="closeModal()" class="w-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-sm py-2 rounded-xl transition-all">
+			Close
+		  </button>
+		</div>
+	  </div>
+	</div>
 
   <!-- ==================== LRC PREVIEW MODAL ==================== -->
   <div id="lrcPreviewModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print" onclick="closeLrcModal()">
@@ -1472,24 +1488,24 @@ function createPrintCardElement(data, cardIdx){
  return printCard;
 }
 
-function showQR(url){
- const qrContainer = $('qrcode');
- qrContainer.innerHTML='';
+function showQR(url) {
+  const qrContainer = $('qrcode');
+  qrContainer.innerHTML = '';
 
- try {
-  new QRCode(qrContainer, {
-   text: url,
-   width: 240,
-   height: 240,
-   colorDark: "#000000",
-   colorLight: "#ffffff",
-   correctLevel: QRCode.CorrectLevel.L
-  });
-  $('qrModal').classList.remove('hidden');
- } catch(err) {
-  console.error("QR Generation failed:", err);
-  alert("Could not generate QR code for this card.");
- }
+  try {
+    new QRCode(qrContainer, {
+      text: url,
+      width: 256,
+      height: 256,
+      colorDark: '#000000',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+    $('qrModal').classList.remove('hidden');
+  } catch (err) {
+    console.error('QR Generation failed:', err);
+    alert('Could not generate QR code for this card.');
+  }
 }
 
 function closeModal(){$('qrModal').classList.add('hidden');}
@@ -1510,6 +1526,7 @@ const LS_DEMO_LRC = `[00:00.00] ♪ Neon Horizon (Synthesized Web Audio Demo) �
 const lsState = {
   mode: 'file',
   isPlaying: false,
+  liveOnlyView: false,
   duration: 0,
   currentTime: 0,
   syncOffsetMs: 0,
@@ -1535,6 +1552,13 @@ const lsState = {
 const lsDom = {
   toastContainer: $('toast-container'),
   dropOverlay: $('ls-drop-overlay'),
+  leftCol: $('ls-left-col'),
+  rightCol: $('ls-right-col'),
+  btnToggleView: $('ls-btn-toggle-view'),
+  btnToggleViewLabel: $('ls-btn-toggle-view-label'),
+  btnMiniPlay: $('ls-btn-mini-play'),
+  miniPlayIcon: $('ls-mini-play-icon'),
+  miniPlayLabel: $('ls-mini-play-label'),
   btnLoadDemo: $('ls-btn-load-demo'),
   inputLyrics: $('ls-input-lyrics'),
   trackBadge: $('ls-track-badge'),
@@ -1583,6 +1607,43 @@ const lsDom = {
   btnBakeOffset: $('ls-btn-bake-offset'),
   btnResetOffset: $('ls-btn-reset-offset')
 };
+
+function lsSyncPlayButtonUI(playing) {
+  lsDom.iconPlay.classList.toggle('hidden', playing);
+  lsDom.iconPause.classList.toggle('hidden', !playing);
+  if (lsDom.miniPlayIcon && lsDom.miniPlayLabel) {
+    lsDom.miniPlayIcon.textContent = playing ? '⏸' : '▶';
+    lsDom.miniPlayLabel.textContent = playing ? 'Pause' : 'Play';
+  }
+}
+
+function lsToggleLiveOnlyView() {
+  lsState.liveOnlyView = !lsState.liveOnlyView;
+
+  if (lsState.liveOnlyView) {
+    lsDom.tabKaraoke.click();
+
+    lsDom.leftCol.classList.add('hidden');
+    lsDom.rightCol.classList.remove('lg:col-span-7', 'max-h-[75vh]');
+    lsDom.rightCol.classList.add('lg:col-span-12', 'min-h-[68vh]', 'max-h-[82vh]');
+
+    lsDom.btnToggleViewLabel.textContent = 'Full Studio View';
+    lsDom.btnToggleView.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition flex items-center gap-1.5';
+  } else {
+    lsDom.leftCol.classList.remove('hidden');
+    lsDom.rightCol.classList.remove('lg:col-span-12', 'min-h-[68vh]', 'max-h-[82vh]');
+    lsDom.rightCol.classList.add('lg:col-span-7', 'max-h-[75vh]');
+
+    lsDom.btnToggleViewLabel.textContent = 'Lyric Sync Only';
+    lsDom.btnToggleView.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 transition flex items-center gap-1.5';
+
+    requestAnimationFrame(() => {
+      if (typeof lsResizeVisualizerCanvas === 'function') lsResizeVisualizerCanvas();
+    });
+  }
+
+  lsUpdateActiveLyric(true);
+}
 
 function lsShowToast(message, type = 'info') {
   const colors = {
@@ -1748,8 +1809,7 @@ function lsEnsureAudioContext() {
 audio.addEventListener('play', () => {
   lsState.isPlaying = true;
   lsEnsureAudioContext();
-  lsDom.iconPlay.classList.add('hidden');
-  lsDom.iconPause.classList.remove('hidden');
+  lsSyncPlayButtonUI(true);
   lsDom.visualizerIdleLabel.classList.add('hidden');
   lsDom.discIcon.classList.add('animate-spin');
 });
@@ -1757,8 +1817,7 @@ audio.addEventListener('play', () => {
 audio.addEventListener('pause', () => {
   if (lsState.mode === 'file') {
     lsState.isPlaying = false;
-    lsDom.iconPlay.classList.remove('hidden');
-    lsDom.iconPause.classList.add('hidden');
+    lsSyncPlayButtonUI(false);
     lsDom.discIcon.classList.remove('animate-spin');
   }
 });
@@ -1775,8 +1834,7 @@ audio.addEventListener('timeupdate', () => {
 audio.addEventListener('ended', () => {
   if (lsState.mode === 'file') {
     lsState.isPlaying = false;
-    lsDom.iconPlay.classList.remove('hidden');
-    lsDom.iconPause.classList.add('hidden');
+    lsSyncPlayButtonUI(false);
     lsDom.discIcon.classList.remove('animate-spin');
     lsSeekTo(0);
   }
@@ -1882,8 +1940,7 @@ function lsStopDemoLoop() {
 function lsStartPlayback() {
   lsEnsureAudioContext();
   lsState.isPlaying = true;
-  lsDom.iconPlay.classList.add('hidden');
-  lsDom.iconPause.classList.remove('hidden');
+  lsSyncPlayButtonUI(true);
   lsDom.visualizerIdleLabel.classList.add('hidden');
   lsDom.discIcon.classList.add('animate-spin');
 
@@ -1900,8 +1957,7 @@ function lsStartPlayback() {
 
 function lsPausePlayback() {
   lsState.isPlaying = false;
-  lsDom.iconPlay.classList.remove('hidden');
-  lsDom.iconPause.classList.add('hidden');
+  lsSyncPlayButtonUI(false);
   lsDom.discIcon.classList.remove('animate-spin');
 
   if (lsState.mode === 'demo') {
@@ -2011,7 +2067,9 @@ function lsRenderLyricsList() {
     badge.textContent = lsFormatTime(line.time);
 
     const textEl = document.createElement('p');
-    textEl.className = 'text-base sm:text-lg font-semibold text-slate-700 dark:text-slate-300 leading-snug';
+    textEl.className = lsState.liveOnlyView
+      ? 'text-xl sm:text-2xl font-semibold text-slate-700 dark:text-slate-300 leading-snug'
+      : 'text-base sm:text-lg font-semibold text-slate-700 dark:text-slate-300 leading-snug';
     textEl.textContent = line.text;
 
     row.appendChild(badge);
@@ -2054,7 +2112,9 @@ function lsUpdateActiveLyric(forceScroll = false) {
     if (idx === newIndex) {
       row.classList.remove('border-transparent');
       row.classList.add('active', 'bg-blue-50', 'dark:bg-blue-950/60', 'border-blue-200', 'dark:border-blue-800');
-      textEl.className = 'text-lg sm:text-xl font-extrabold text-blue-700 dark:text-blue-300 leading-snug';
+      textEl.className = lsState.liveOnlyView
+        ? 'text-2xl sm:text-3xl font-extrabold text-blue-700 dark:text-blue-300 leading-snug'
+        : 'text-lg sm:text-xl font-extrabold text-blue-700 dark:text-blue-300 leading-snug';
       badgeEl.className = 'text-xs font-mono-code font-bold text-blue-600 dark:text-blue-400 shrink-0 w-12';
 
       if (lsState.autoScroll) {
@@ -2062,11 +2122,15 @@ function lsUpdateActiveLyric(forceScroll = false) {
       }
     } else if (idx < newIndex) {
       row.classList.add('past');
-      textEl.className = 'text-base font-medium text-slate-400 dark:text-slate-500 leading-snug';
+      textEl.className = lsState.liveOnlyView
+        ? 'text-lg sm:text-xl font-medium text-slate-400 dark:text-slate-500 leading-snug'
+        : 'text-base font-medium text-slate-400 dark:text-slate-500 leading-snug';
       badgeEl.className = 'text-[11px] font-mono-code text-slate-400 dark:text-slate-500 shrink-0 w-12';
     } else {
       row.classList.add('future');
-      textEl.className = 'text-base sm:text-lg font-semibold text-slate-700 dark:text-slate-300 leading-snug';
+      textEl.className = lsState.liveOnlyView
+        ? 'text-xl sm:text-2xl font-semibold text-slate-700 dark:text-slate-300 leading-snug'
+        : 'text-base sm:text-lg font-semibold text-slate-700 dark:text-slate-300 leading-snug';
       badgeEl.className = 'text-[11px] font-mono-code text-slate-400 dark:text-slate-500 shrink-0 w-12';
     }
   });
@@ -2443,7 +2507,6 @@ function lsRenderVisualizerLoop() {
           ctx.fill();
         }
       } else {
-        // Waveform / Oscilloscope mode
         const bufferLength = lsState.analyser.fftSize;
         const dataArray = new Uint8Array(bufferLength);
         lsState.analyser.getByteTimeDomainData(dataArray);
@@ -2493,7 +2556,6 @@ function lsBindEvents() {
     lsSeekTo(targetTime);
   });
 
-  // Visualizer Mode Toggle Button listener
   lsDom.btnVisMode.addEventListener('click', () => {
     lsState.visualizerMode = lsState.visualizerMode === 'spectrum' ? 'waveform' : 'spectrum';
     if (lsState.visualizerMode === 'spectrum') {
@@ -2506,7 +2568,6 @@ function lsBindEvents() {
     lsShowToast(`Visualizer mode: ${lsState.visualizerMode === 'spectrum' ? 'Spectrum Analyzer' : 'Time-Domain Waveform'}`, 'info');
   });
 
-  // Real-Time Sync Offset Preview Slider listener
   lsDom.offsetSlider.addEventListener('input', (e) => {
     lsState.syncOffsetMs = parseInt(e.target.value, 10);
     lsUpdateOffsetUI();
@@ -2556,6 +2617,9 @@ function lsBindEvents() {
   });
 
   lsDom.tabSyncer.addEventListener('click', () => {
+    if (lsState.liveOnlyView) {
+      lsToggleLiveOnlyView();
+    }
     lsDom.tabSyncer.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-purple-600 text-white shadow-sm transition flex items-center gap-1.5';
     lsDom.tabKaraoke.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition flex items-center gap-1.5';
     lsDom.viewSyncer.classList.remove('hidden');
