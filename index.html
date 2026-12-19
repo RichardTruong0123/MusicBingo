@@ -2755,6 +2755,53 @@ window.addEventListener('load',()=>{
   }
  }
 });
+const TAB_HOTKEYS = {
+  '1': 'managerView',
+  '2': 'cardGenView',
+  '3': 'lyricSyncView',
+  '4': 'lrcManagerView'
+};
+
+function isEditableTarget(el) {
+  if (!el) return false;
+  const tag = el.tagName;
+  return (
+    tag === 'INPUT' ||
+    tag === 'TEXTAREA' ||
+    tag === 'SELECT' ||
+    el.isContentEditable
+  );
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (isEditableTarget(document.activeElement)) return;
+
+  // Do not hijack keys on standalone player bingo card view
+  const playerView = document.getElementById('playerCardView');
+  if (playerView && !playerView.classList.contains('hidden')) return;
+
+  // 1-4: Switch main tabs
+  const targetTab = TAB_HOTKEYS[e.key];
+  if (targetTab) {
+    e.preventDefault();
+    switchTab(targetTab);
+    return;
+  }
+
+  // L: Toggle Lyric Sync Only view
+  if (e.key.toLowerCase() === 'l') {
+    e.preventDefault();
+    if (activeMainTab !== 'lyricSyncView') {
+      switchTab('lyricSyncView');
+      if (typeof lsState !== 'undefined' && !lsState.liveOnlyView && typeof lsToggleLiveOnlyView === 'function') {
+        lsToggleLiveOnlyView();
+      }
+    } else if (typeof lsToggleLiveOnlyView === 'function') {
+      lsToggleLiveOnlyView();
+    }
+  }
+});
 
 // Initialize App
 lsBindEvents();
