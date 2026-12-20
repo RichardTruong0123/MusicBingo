@@ -184,18 +184,18 @@
 
   <!-- ==================== TAB NAVIGATION (Sticky Header) ==================== -->
   <div id="appTabs" class="sticky top-0 z-30 bg-[#f3f5f8]/95 dark:bg-slate-950/95 backdrop-blur-md flex border-b border-slate-200 dark:border-slate-800 no-print overflow-x-auto shadow-xs py-1">
-    <button id="tabManagerBtn" onclick="switchTab('managerView')" class="py-3 px-6 font-semibold text-sm border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 flex items-center gap-2 transition-colors whitespace-nowrap">
+    <button id="tabManagerBtn" onclick="switchTab('managerView')" title="Song Manager & Player (Hotkey: 1)" aria-label="Song Manager & Player (Hotkey: 1)" class="py-3 px-6 font-semibold text-sm border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 flex items-center gap-2 transition-colors whitespace-nowrap">
       <span>🎵 Song Manager & Player</span>
     </button>
-    <button id="tabCardsBtn" onclick="switchTab('cardGenView')" class="py-3 px-6 font-semibold text-sm border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-2 transition-colors whitespace-nowrap">
+    <button id="tabCardsBtn" onclick="switchTab('cardGenView')" title="Bingo Cards Generator (Hotkey: 2)" aria-label="Bingo Cards Generator (Hotkey: 2)" class="py-3 px-6 font-semibold text-sm border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-2 transition-colors whitespace-nowrap">
       <span>🎲 Bingo Cards Generator</span>
       <span id="cardBadge" class="bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full px-2 py-0.5 text-xs font-bold">0 Songs</span>
     </button>
-    <button id="tabLyricSyncBtn" onclick="switchTab('lyricSyncView')" class="py-3 px-6 font-semibold text-sm border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-2 transition-colors whitespace-nowrap">
+    <button id="tabLyricSyncBtn" onclick="switchTab('lyricSyncView')" title="LyricSync Studio (Hotkey: 3; Press L for Lyric Sync Only)" aria-label="LyricSync Studio (Hotkey: 3; Press L for Lyric Sync Only)" class="py-3 px-6 font-semibold text-sm border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-2 transition-colors whitespace-nowrap">
       <span>🎤 LyricSync Studio</span>
       <span class="bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 rounded-full px-2 py-0.5 text-[11px] font-bold">Library Synced</span>
     </button>
-    <button id="tabLrcManagerBtn" onclick="switchTab('lrcManagerView')" class="py-3 px-6 font-semibold text-sm border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-2 transition-colors whitespace-nowrap">
+    <button id="tabLrcManagerBtn" onclick="switchTab('lrcManagerView')" title="LRC Manager (Hotkey: 4)" aria-label="LRC Manager (Hotkey: 4)" class="py-3 px-6 font-semibold text-sm border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-2 transition-colors whitespace-nowrap">
       <span>📑 LRC Manager</span>
       <span class="bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 rounded-full px-2 py-0.5 text-[11px] font-bold">LRCLIB Sync</span>
     </button>
@@ -343,6 +343,9 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button onclick="clearSavedCardLabels()" class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-sm px-4 py-2.5 rounded-xl transition-all">
+          ↺ Reset Labels
+        </button>
         <button onclick="generateCards()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-2">
           <span>✨ Generate Cards</span>
         </button>
@@ -1337,6 +1340,43 @@ function lrcPreview(i){
 function closeLrcModal(){$('lrcPreviewModal').classList.add('hidden');}
 
 // Bingo Card Generation
+const CARD_LABELS_STORAGE_KEY = 'musicBingo.cardLabels.v1';
+
+function loadSavedCardLabels() {
+  try {
+    const raw = localStorage.getItem(CARD_LABELS_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    console.warn('Failed to read saved card labels:', e);
+    return {};
+  }
+}
+
+function saveCardLabel(cardId, labelVal) {
+  try {
+    const map = loadSavedCardLabels();
+    const key = String(cardId);
+    const trimmed = (labelVal || '').trim();
+    if (!trimmed || trimmed === `Card #${cardId}`) {
+      delete map[key];
+    } else {
+      map[key] = labelVal;
+    }
+    localStorage.setItem(CARD_LABELS_STORAGE_KEY, JSON.stringify(map));
+  } catch (e) {
+    console.warn('Failed to save card label:', e);
+  }
+}
+
+function clearSavedCardLabels() {
+  try {
+    localStorage.removeItem(CARD_LABELS_STORAGE_KEY);
+  } catch (e) {
+    console.warn('Failed to clear saved card labels:', e);
+  }
+  generateCards();
+}
+
 function generateCards(){
  const poolSource=$('songSource').value;
  const pool=(poolSource==='selected'?selected:available.concat(selected)).map(x=>displayTitleOf(x));
@@ -1355,14 +1395,16 @@ function generateCards(){
  container.innerHTML='';
  printArea.innerHTML='';
  generatedCardsRegistry = [];
+ const savedLabels = loadSavedCardLabels();
 
  for(let c=1;c<=cardCount;c++){
   const shuffled=[...pool].sort(()=>Math.random()-0.5);
+  const savedLabel = savedLabels[String(c)];
   const cardData={
     title:$('cardTitle').value,
     size,
     id: c,
-    label: `Card #${c}`,
+    label: savedLabel !== undefined ? savedLabel : `Card #${c}`,
     songs: shuffled.slice(0, useFree ? totalNeeded - 1 : totalNeeded),
     useFree
   };
@@ -1378,6 +1420,7 @@ function updateCardShareLink(cardIdx, labelVal) {
   const cardData = generatedCardsRegistry[cardIdx];
   if (!cardData) return;
   cardData.label = labelVal;
+  saveCardLabel(cardData.id, labelVal);
 
   const jsonString = JSON.stringify(cardData);
   const cardHash = btoa(unescape(encodeURIComponent(jsonString)));
@@ -1385,8 +1428,13 @@ function updateCardShareLink(cardIdx, labelVal) {
   
   const qrBtn = $(`qr-btn-${cardIdx}`);
   const copyBtn = $(`copy-btn-${cardIdx}`);
-  if(qrBtn) qrBtn.setAttribute('onclick', `showQR('${fullUrl}')`);
-  if(copyBtn) copyBtn.setAttribute('onclick', `navigator.clipboard.writeText('${fullUrl}');alert('Link copied to clipboard!')`);
+  if(qrBtn) qrBtn.onclick = () => showQR(fullUrl);
+  if(copyBtn) {
+    copyBtn.onclick = () => {
+      navigator.clipboard.writeText(fullUrl);
+      alert('Link copied to clipboard!');
+    };
+  }
 
   const printInput = $(`print-card-label-${cardIdx}`);
   if(printInput) printInput.value = labelVal;
